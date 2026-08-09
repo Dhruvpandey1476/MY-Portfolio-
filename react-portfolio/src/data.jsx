@@ -117,9 +117,9 @@ export const PROJECTS = [
   {
     icon: "💰",
     name: "TokenNinja — GraphRAG Token Optimizer",
-    desc: "GraphRAG + TigerGraph system that achieves 84% reduction in LLM token cost by intelligently routing queries through knowledge graphs before hitting the LLM. Won Top 5 at TigerGraph GraphRAG Inference Hackathon.",
+    desc: "GraphRAG + TigerGraph system that achieves 91.5% reduction in LLM token consumption by intelligently routing queries through knowledge graphs before hitting the LLM. Won Top 5 at TigerGraph GraphRAG Inference Hackathon.",
     stack: [{ t: "GraphRAG", h: true }, { t: "TigerGraph", h: true }, { t: "LangChain" }, { t: "ChromaDB" }, { t: "Python" }],
-    metric: "💡 84% token cost ↓",
+    metric: "💡 91.5% token ↓",
     type: "Open Source / RAG",
     github: LINKS.projectT,
   },
