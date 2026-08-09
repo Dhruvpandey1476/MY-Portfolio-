@@ -14,7 +14,7 @@ export const LINKS = {
 export const STATS = [
   { count: 35, label: "Github Repo" },
   { count: 91, label: "% Model Accuracy" },
-  { count: 91.5, label: "% Token Cost ↓" },
+  { count: 91.5, label: "% Token Reduction ↓" },
   { count: 2, label: "Internships" },
 ];
 
