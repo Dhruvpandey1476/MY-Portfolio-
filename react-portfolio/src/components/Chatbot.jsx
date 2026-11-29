@@ -52,18 +52,19 @@ export default function Chatbot() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text.trim(), history }),
         });
-        if (!res.ok) throw new Error(`Server error ${res.status}`);
+        if (!res.ok) throw Object.assign(new Error(`Server error ${res.status}`), { server: true });
         const data = await res.json();
         const reply = data.response ?? data.message ?? "Sorry, I couldn't get a response.";
         setMessages((m) => [...m, { id: Date.now().toString() + "_r", role: "assistant", content: reply }]);
-      } catch {
+      } catch (err) {
         setMessages((m) => [
           ...m,
           {
             id: Date.now().toString() + "_err",
             role: "assistant",
-            content:
-              "Oops! I couldn't connect to my backend server. Please make sure the FastAPI service is running. You can reach Dhruv directly at dhruvpandey1476@gmail.com 📧",
+            content: err.server
+              ? "Sorry, the assistant is having trouble answering right now. Please try again in a moment, or reach Dhruv directly at dhruvpandey1476@gmail.com."
+              : "I couldn't reach the assistant service. Please try again in a moment, or reach Dhruv directly at dhruvpandey1476@gmail.com.",
           },
         ]);
       } finally {

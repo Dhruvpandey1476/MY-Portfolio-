@@ -129,7 +129,7 @@ The root `Dockerfile` builds the frontend and runs the backend on port 8000. The
 | `/chat`   | POST   | `{ message, history }` → `{ response, model }`   |
 | `/docs`   | GET    | Swagger UI                                       |
 
-The backend uses `llama-3.3-70b-versatile` on Groq.
+The backend uses `qwen/qwen3.8-27b` on Groq by default. Groq retires models from time to time; to switch, set `GROQ_MODEL` in `chatbot-backend/.env` or in your host's environment variables (see https://console.groq.com/docs/models).
 
 ## Tech stack
 
