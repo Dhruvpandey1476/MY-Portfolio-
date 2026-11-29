@@ -1,156 +1,42 @@
-import { useState, useRef } from "react";
-import emailjs from "@emailjs/browser";
-import { CONTACT_LINKS, LINKS } from "../data.jsx";
+import { useState } from 'react';
+import emailjs from '@emailjs/browser';
+import { LINKS } from '../data.jsx';
 
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "YOUR_SERVICE_ID";
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY";
+const gmailLink = (subject = '', body = '') => {
+  const params = new URLSearchParams({ view: 'cm', fs: '1', to: LINKS.email, su: subject, body });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+};
 
 export default function Contact() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState(null); // null | { type: 'success'|'error', text: string }
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [status, setStatus] = useState(null);
   const [sending, setSending] = useState(false);
-  const formRef = useRef(null);
+  const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
+  const subject = form.subject ? `${form.subject} from ${form.name}` : '';
+  const body = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`;
+  const draftUrl = gmailLink(subject, body);
 
-  const handleSubmit = async () => {
+  async function handleSubmit(event) {
+    event.preventDefault();
     setStatus(null);
-
-    if (!name || !email || !subject || !message) {
-      setStatus({ type: "error", text: "⚠ Please fill in all fields." });
+    const service = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const key = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    if (!service || !template || !key || [service, template, key].some(value => value.startsWith('YOUR_'))) {
+      setStatus({ type: 'fallback', text: 'Direct sending is unavailable. Open your message in Gmail to send it.' });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatus({ type: "error", text: "⚠ Please enter a valid email address." });
-      return;
-    }
-
     setSending(true);
     try {
-      await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        {
-          from_name: name,
-          from_email: email,
-          subject,
-          message,
-          to_name: "Dhruv",
-        },
-        PUBLIC_KEY
-      );
-      setStatus({ type: "success", text: "✅ Message sent! I'll get back to you within 24 hours." });
-      setName(""); setEmail(""); setSubject(""); setMessage("");
+      await emailjs.send(service, template, { from_name: form.name, from_email: form.email, subject: form.subject, message: form.message, to_name: 'Dhruv', reply_to: form.email }, key);
+      setStatus({ type: 'success', text: 'Your message has been sent. Thank you for getting in touch.' });
+      setForm({ name: '', email: '', subject: '', message: '' });
     } catch {
-      const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent(
-        subject + " from " + name
-      )}&body=${encodeURIComponent("Name: " + name + "\nEmail: " + email + "\n\n" + message)}`;
-      window.location.href = mailto;
-      setStatus({ type: "success", text: "📧 Opening your mail client as fallback. Add your EmailJS keys for direct sending." });
+      setStatus({ type: 'fallback', text: 'Your message could not be sent directly. You can open it in Gmail and send it there.' });
     } finally {
       setSending(false);
     }
-  };
+  }
 
-  return (
-    <section id="contact">
-      <div className="section-container">
-        <div className="section-label reveal">Get in Touch</div>
-        <h2 className="section-title reveal">
-          Let&apos;s <span style={{ color: "var(--cyan)" }}>Work Together</span>
-        </h2>
-        <div className="contact-grid">
-          <div className="contact-info reveal">
-            <p className="contact-intro">
-              Open to <strong>AI/ML internships</strong>, <strong>freelance ML projects</strong>, and{" "}
-              <strong>open-source collaborations</strong>. Whether it&apos;s building an agentic system, a data pipeline,
-              or a full-stack AI product — let&apos;s connect.
-            </p>
-            <div className="contact-links">
-              {CONTACT_LINKS.map((c) => (
-                <a
-                  href={c.href}
-                  target={c.href.startsWith("mailto") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  className="contact-link-item"
-                  key={c.label}
-                >
-                  <div className="contact-link-icon">{c.icon}</div>
-                  <div className="contact-link-text">
-                    <div className="contact-link-label">{c.label}</div>
-                    <div className="contact-link-value">{c.value}</div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className="contact-form reveal reveal-delay-2" ref={formRef}>
-            <div className="form-title">Send a Message</div>
-            <div className="form-sub">// I usually reply within 24 hours</div>
-            <div className="form-row">
-              <div className="form-group">
-                <label className="form-label" htmlFor="f-name">Name</label>
-                <input
-                  className="form-input"
-                  type="text"
-                  id="f-name"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="f-email">Email</label>
-                <input
-                  className="form-input"
-                  type="email"
-                  id="f-email"
-                  placeholder="your@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="f-subject">Opportunity Type</label>
-              <select
-                className="form-select"
-                id="f-subject"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-              >
-                <option value="">Select type...</option>
-                <option value="Internship Opportunity">Internship Opportunity</option>
-                <option value="Freelance Project">Freelance Project</option>
-                <option value="Collaboration / Open Source">Collaboration / Open Source</option>
-                <option value="Job Offer">Job Offer</option>
-                <option value="General Inquiry">General Inquiry</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="f-msg">Message</label>
-              <textarea
-                className="form-textarea"
-                id="f-msg"
-                placeholder="Tell me about the project, role, or idea..."
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-              />
-            </div>
-            <button className="btn-submit" onClick={handleSubmit} disabled={sending}>
-              <span>{sending ? "Sending..." : "Send Message 🚀"}</span>
-            </button>
-            {status && (
-              <div className={`form-status ${status.type}`} style={{ display: "block" }}>
-                {status.text}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <section id="contact" className="contact-section"><div className="section-wrap contact-layout"><div className="contact-details reveal"><p className="eyebrow"><span className="tiny-star"/> GET IN TOUCH</p><h2>Let’s <em>connect.</em></h2><p>Have an AI project, internship opportunity, or collaboration in mind? Send a message or reach me directly.</p><a className="button button-primary gmail-button" href={gmailLink()} target="_blank" rel="noopener noreferrer">Get in touch <span aria-hidden="true">↗</span></a><div className="contact-direct"><a href={gmailLink()} target="_blank" rel="noopener noreferrer"><span>EMAIL</span><strong>{LINKS.email}</strong><small>Open in Gmail ↗</small></a><a href="tel:+919810793427"><span>PHONE</span><strong>+91 98107 93427</strong><small>Call Dhruv ↗</small></a><a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>Connect on LinkedIn</strong><small>View profile ↗</small></a></div><a className="contact-mailto" href={`mailto:${LINKS.email}`}>Use your default email app</a></div><form className="contact-form-card reveal" onSubmit={handleSubmit}><div className="contact-form-heading"><div><span>CONTACT FORM</span><h3>Send a message</h3></div><span aria-hidden="true">↗</span></div><p>Tell me a little about what you’re working on.</p><div className="contact-fields"><label>Name<input name="name" value={form.name} onChange={update} autoComplete="name" placeholder="Your name" required maxLength={120}/></label><label>Email<input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="you@example.com" required maxLength={254}/></label></div><label>What’s this about?<select name="subject" value={form.subject} onChange={update} required><option value="">Select an opportunity</option><option>Internship opportunity</option><option>Freelance project</option><option>Collaboration / open source</option><option>Job opportunity</option><option>General inquiry</option></select></label><label>Message<textarea name="message" value={form.message} onChange={update} rows="5" placeholder="Share a few details about your idea or opportunity..." required maxLength={5000}/></label><button className="button button-primary contact-submit" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send message'} <span aria-hidden="true">↗</span></button><div className={`contact-feedback ${status?.type || ''}`} role="status" aria-live="polite">{status?.text}{status?.type === 'fallback' && <> <a href={draftUrl} target="_blank" rel="noopener noreferrer">Open message in Gmail</a></>}</div></form></div></section>;
 }
