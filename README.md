@@ -1,167 +1,151 @@
-# Dhruv Pandey — Portfolio (React + Vite) + AI Chatbot
+# Dhruv Pandey — Portfolio
 
-This is a **React/Vite** rebuild of the original single-file portfolio design — same proven
-dark navy/cyan/green/violet aesthetic, same spacing and layout, just split into clean
-components with an integrated AI chatbot.
+Personal portfolio for Dhruv Pandey, a Generative AI and Agentic AI engineer. Built with React and Vite, with an AI assistant powered by a FastAPI + Groq backend.
 
 ```
-react-portfolio/        ← React (Vite) frontend
-chatbot-backend/         ← FastAPI + Groq backend
+react-portfolio/    React (Vite) frontend
+chatbot-backend/    FastAPI + Groq chatbot backend
 ```
 
----
+## Features
 
-## 🚀 Quick Start (2 terminals)
+- **Knowledge-graph hero** — an animated canvas behind the hero section. Skill nodes drift and connect, and the cursor acts as a query that lights up nearby nodes and their neighbours. Clicking sends a pulse through the graph.
+- **Retrieval explainer** — toggle between hierarchical RAG and GraphRAG illustrations.
+- **Project gallery** — horizontally scrolling cards for each project, with links to GitHub and live demos.
+- **Experience, skills and certifications** — internships, toolkit and selected certifications.
+- **Recognition** — hackathon results and open-source contributions.
+- **Contact form** — sends through EmailJS, and falls back to a prefilled Gmail draft when EmailJS is not configured.
+- **AI assistant** — a floating chat widget that answers questions about Dhruv's work.
+- **Light and dark themes**, and reduced motion for visitors who prefer it.
 
-### Terminal 1 — FastAPI Chatbot Backend
+## Quick start
+
+Run the backend and frontend in two terminals.
+
+### Backend
 
 ```bash
 cd chatbot-backend
-
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
-
 pip install -r requirements.txt
 
-cp .env.example .env
-# Edit .env → paste your GROQ_API_KEY
-# Free key: https://console.groq.com (30 seconds)
-
+cp .env.example .env            # then set GROQ_API_KEY
 uvicorn main:app --reload --port 8000
-# ✅ http://localhost:8000  |  docs: http://localhost:8000/docs
 ```
 
-### Terminal 2 — React Frontend
+API docs are available at http://localhost:8000/docs.
+
+### Frontend
 
 ```bash
 cd react-portfolio
-
 npm install
-
-cp .env.example .env
-# defaults already point at localhost:8000 — fine for local dev
-
+cp .env.example .env            # VITE_CHATBOT_URL already points at localhost:8000
 npm run dev
-# ✅ http://localhost:5173
 ```
 
----
+Open http://localhost:5173.
 
-## 📁 Structure
+## Project structure
 
 ```
 react-portfolio/
 ├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx          # Fixed nav, scroll state, mobile drawer
-│   │   ├── Hero.jsx            # Neural canvas + typewriter + count-up stats
-│   │   ├── About.jsx
-│   │   ├── Skills.jsx
-│   │   ├── Experience.jsx      # Timeline
-│   │   ├── Projects.jsx        # Static grid (6 projects)
-│   │   ├── Achievements.jsx    # + certifications
-│   │   ├── Contact.jsx         # EmailJS form + social links
-│   │   ├── Footer.jsx
-│   │   ├── BackToTop.jsx
-│   │   ├── CursorGlow.jsx
-│   │   └── Chatbot.jsx         # 🤖 floating widget → calls FastAPI
-│   ├── hooks/
-│   │   └── useReveal.js        # IntersectionObserver scroll-reveal
-│   ├── data.jsx                # Single source of truth — all content lives here
-│   ├── index.css               # Full design system (ported from original HTML build)
-│   ├── App.jsx
-│   └── main.jsx
-├── public/
-│   └── dhruv.jpg
+│   ├── App.jsx              Page layout and scroll animations (GSAP + Motion)
+│   ├── index.css            Design system and styles
+│   ├── portfolio-data.js    Projects, experience, skills, achievements, certifications
+│   ├── data.jsx             Social links and base project data
+│   ├── lib/heroGraph.js     Knowledge-graph canvas for the hero
+│   └── components/
+│       ├── Contact.jsx      Contact section and form
+│       └── Chatbot.jsx      Floating AI assistant
+├── public/                  Portrait, resume PDFs, project images
 └── .env.example
 
 chatbot-backend/
-├── main.py                     # FastAPI app, Groq integration, full knowledge base
+├── main.py                  FastAPI app, Groq integration, assistant knowledge base
 ├── requirements.txt
 └── .env.example
 ```
 
----
+Other files in `src/components/` and `src/hooks/` belong to an earlier version of the site and are not imported.
 
-## ⚙️ Configuration
+## Configuration
 
-### Groq API key (chatbot)
-1. **console.groq.com** → sign up free → create API key
-2. `chatbot-backend/.env`:
-   ```
-   GROQ_API_KEY=gsk_xxxxxxxxxxxx
-   ```
+### Chatbot (Groq)
 
-### EmailJS (contact form, optional)
-1. **emailjs.com** → free tier (200 emails/month)
-2. Add Gmail service → note Service ID
-3. Create template with vars: `{{from_name}}` `{{from_email}}` `{{subject}}` `{{message}}` `{{to_name}}`
-4. `react-portfolio/.env`:
-   ```
-   VITE_EMAILJS_SERVICE_ID=service_xxxxx
-   VITE_EMAILJS_TEMPLATE_ID=template_xxxxx
-   VITE_EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxx
-   ```
-   Without this, the form falls back to opening the visitor's mail client.
+Create a free API key at https://console.groq.com and add it to `chatbot-backend/.env`:
 
-### Edit content
-Everything — projects, skills, experience, achievements, links — lives in
-`react-portfolio/src/data.jsx`. Edit there; no need to touch component files.
+```
+GROQ_API_KEY=your_key_here
+```
 
----
+The assistant's knowledge lives in `SYSTEM_PROMPT` in `chatbot-backend/main.py`. Update it when your experience or projects change.
 
-## 🌐 Deployment
+### Contact form (EmailJS, optional)
 
-**Frontend → Vercel / Netlify (free)**
+1. Create a free account at https://emailjs.com and add an email service.
+2. Create a template with the variables `{{from_name}}`, `{{from_email}}`, `{{subject}}`, `{{message}}`, `{{to_name}}` and `{{reply_to}}`.
+3. Add the IDs to `react-portfolio/.env`:
+
+```
+VITE_EMAILJS_SERVICE_ID=service_xxxxx
+VITE_EMAILJS_TEMPLATE_ID=template_xxxxx
+VITE_EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxx
+```
+
+### Editing content
+
+- Projects, experience, skills, achievements and certifications: `react-portfolio/src/portfolio-data.js`
+- Social links and email: `react-portfolio/src/data.jsx`
+- Resume: `react-portfolio/public/Dhruv_Pandey_Resume_GenAI_Agentic_v4.pdf`
+- Project images: `react-portfolio/public/projects/`
+
+## Deployment
+
+The frontend and backend deploy separately.
+
+**Frontend (Vercel or Netlify)**
+
 ```bash
 cd react-portfolio
 npm run build        # outputs to dist/
 ```
-Drag `dist/` onto netlify.com, or:
-```bash
-npm i -g vercel && vercel
-```
-Set env vars in the dashboard: `VITE_CHATBOT_URL`, `VITE_EMAILJS_*`
 
-**Backend → Railway / Render (free tier)**
-1. Push `chatbot-backend/` to GitHub
-2. railway.app → New Project → Deploy from GitHub
-3. Add env var `GROQ_API_KEY`
-4. Copy the deployed URL → set as `VITE_CHATBOT_URL` in your frontend env
+Set `VITE_CHATBOT_URL` and the `VITE_EMAILJS_*` variables in the hosting dashboard.
 
----
+**Backend (Render, Railway, or any Docker host)**
 
-## 🎨 Design tokens (unchanged from original)
+Deploy `chatbot-backend/`, set `GROQ_API_KEY`, then use the deployed URL as `VITE_CHATBOT_URL` in the frontend. CORS currently allows all origins, so restrict `allow_origins` in `main.py` to your domain in production.
 
-```css
---bg-primary:   #0A0E1A   /* deep navy background */
---cyan:         #00D4FF   /* primary accent */
---green:        #39FF14   /* secondary accent */
---violet:       #7C3AED   /* tertiary accent */
---font-display: 'Space Grotesk'
---font-body:    'Inter'
---font-mono:    'JetBrains Mono'
-```
+The root `Dockerfile` builds the frontend and runs the backend on port 8000. The backend does not serve the built frontend, so host `dist/` separately.
 
-## 🤖 Chatbot API
+## Chatbot API
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Health check |
-| `/health` | GET | Status + model |
-| `/chat` | POST | `{ message, history }` → `{ response, model }` |
-| `/docs` | GET | Swagger UI |
+| Endpoint  | Method | Description                                      |
+|-----------|--------|--------------------------------------------------|
+| `/health` | GET    | Status and model                                 |
+| `/chat`   | POST   | `{ message, history }` → `{ response, model }`   |
+| `/docs`   | GET    | Swagger UI                                       |
 
----
+The backend uses `llama-3.3-70b-versatile` on Groq.
 
-## 📦 Scripts
+## Tech stack
+
+- **Frontend:** React 19, Vite, GSAP (ScrollTrigger), Motion, EmailJS
+- **Backend:** FastAPI, Uvicorn, Groq
+- **Fonts:** Manrope, DM Sans, JetBrains Mono
+
+## Scripts
 
 ```bash
-# Frontend
-npm run dev       # dev server (localhost:5173)
-npm run build     # production build → dist/
+# Frontend (react-portfolio/)
+npm run dev       # development server on localhost:5173
+npm run build     # production build to dist/
 npm run preview   # preview the production build
+npm run lint      # ESLint
 
-# Backend
+# Backend (chatbot-backend/)
 uvicorn main:app --reload --port 8000
 ```
